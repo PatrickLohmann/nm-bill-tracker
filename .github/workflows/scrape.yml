@@ -1,0 +1,34 @@
+on:
+  schedule:
+    # Run every day at 8 AM Mountain Time (3 PM UTC)
+    - cron: '0 15 * * *'
+  workflow_dispatch:  # Allows manual trigger
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v3
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+    
+    - name: Run scraper
+      run: |
+        python scraper.py
+    
+    - name: Commit and push if changes
+      run: |
+        git config user.name "GitHub Actions Bot"
+        git config user.email "actions@github.com"
+        git add bills.csv
+        if git diff --staged --quiet; then
+          echo "No changes to commit"
+        else
+          git commit -m "Update bills data $(date +'%Y-%m-%d %H:%M')"
+          git push
+        fi
